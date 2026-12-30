@@ -8,6 +8,39 @@ I coded along with the [IndieWafflus movement tutorial](https://www.youtube.com/
 
 **Start with** [PlayerMovementStateMachine](Source/Modules/Movement_HFSM/Runtime/Characters/Player/StateMachines/Movement/PlayerMovementStateMachine.cs) · [turn detection](Source/Modules/TrajectoryPrediction/Runtime/RunTurnProbe.cs) · [foot planting](Source/2025/FootIKStateMachine/FootIK/GroundedState.cs) · [rig comparison](Source/Modules/Movement_HFSM/Editor/HumanoidRigProbe.cs)
 
+## AI-Assisted Development
+
+This research incorporates the use of generative and agentic AI
+tools, primarily ChatGPT and Codex, as part of an iterative
+development workflow.
+
+AI assistance was used throughout various stages of development,
+including:
+
+- Exploration and comparison of implementation approaches.
+- Software architecture and system design discussions.
+- Code generation, modification, and refactoring.
+- Debugging and investigation of unexpected behaviour.
+- Development of diagnostic and visualisation tools.
+- Technical documentation and repository organisation.
+
+The extent of AI involvement varies between implementations,
+with some components containing substantial AI-generated code.
+
+I determined the research objectives, defined the desired
+character behaviour, and conducted experiments within Unity.
+Through repeated testing, observation, and evaluation, I
+identified limitations and directed subsequent revisions to
+the implementation.
+
+An important aspect of this research is understanding the
+relationship between technical implementation, animation
+quality, artistic intent, and player experience.
+
+The source code presented here reflects an ongoing learning
+and research process, including both independently developed
+and AI-assisted implementations.
+
 ## 01 · Locomotion and direction changes
 
 In the current controller, movement states drive predefined Animator transitions. I tested a rapid forward → back → forward input sequence and found that a second change can arrive while the previous turn is still playing. To investigate when a turn should start, I separated the decision to request a turn from animation playback.
