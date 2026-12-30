@@ -4,13 +4,23 @@
 
 What should a character do when the player reverses direction twice before the first turn finishes? I use this case to study how quickly movement can respond while keeping the timing and foot contact of an authored animation.
 
-I adapted a tutorial-based hierarchical finite state machine (HFSM), built diagnostics for turns and retargeting, and prototyped independent foot placement. This repository contains **selected source files for review** from two stages of that work. The examples depend on the original project.
+I coded along with the [IndieWafflus movement tutorial](https://www.youtube.com/watch?v=kluTqsSUyN0) to build the initial hierarchical finite state machine (HFSM). I then revised the controller over successive experiments, built diagnostics for turns and retargeting, and prototyped independent foot placement. This repository contains **selected source files for review** from two stages of that work. The examples depend on the original project.
 
-**Start with** [turn detection](Source/Movement/RunTurnProbe.cs) · [foot planting](Source/FootIK/GroundedState.cs) · [rig comparison](Source/Editor/HumanoidRigProbe.cs)
+**Start with** [PlayerMovementStateMachine](Source/Modules/Movement_HFSM/Runtime/Characters/Player/StateMachines/Movement/PlayerMovementStateMachine.cs) · [turn detection](Source/Modules/TrajectoryPrediction/Runtime/RunTurnProbe.cs) · [foot planting](Source/2025/FootIKStateMachine/FootIK/GroundedState.cs) · [rig comparison](Source/Modules/Movement_HFSM/Editor/HumanoidRigProbe.cs)
 
 ## 01 · Locomotion and direction changes
 
 In the current controller, movement states drive predefined Animator transitions. I tested a rapid forward → back → forward input sequence and found that a second change can arrive while the previous turn is still playing. To investigate when a turn should start, I separated the decision to request a turn from animation playback.
+
+### Trace a landing through the code
+
+1. [StateMachine](Source/Modules/Movement_HFSM/Runtime/StateMachine/StateMachine.cs) forwards input, physics updates and animation events to the active state. [PlayerMovementStateMachine](Source/Modules/Movement_HFSM/Runtime/Characters/Player/StateMachines/Movement/PlayerMovementStateMachine.cs) creates the player states and their shared data.
+2. [PlayerFallingState](Source/Modules/Movement_HFSM/Runtime/Characters/Player/StateMachines/Movement/States/Airborne/PlayerFallingState.cs) checks the drop distance at ground contact. A short drop leads to a light landing. For longer falls, movement input and gait determine whether the character lands hard or rolls.
+3. [PlayerLightLandingState](Source/Modules/Movement_HFSM/Runtime/Characters/Player/StateMachines/Movement/States/Grounded/Landing/PlayerLightLandingState.cs) preserves horizontal velocity when movement input is held. An animation event can resume movement. A second path checks for held input after 0.10 seconds so recovery does not depend entirely on the event.
+
+### Investigating turns and stops
+
+When adaptive stopping is enabled, [Player](Source/Modules/Movement_HFSM/Runtime/Characters/Player/Player.cs) chooses a light, medium or hard stop using the lower of current planar speed and recent motion along the current direction. This limits the effect of a brief speed spike.
 
 ![Blue path shows current state transitions. Orange path shows proposed hybrid animation selection.](Figures/HFSM-White.png)
 
@@ -18,9 +28,9 @@ The orange path is a proposal. **Trajectory prediction already runs as a diagnos
 
 | Source | What to look for |
 | --- | --- |
-| [MovementTrajectoryPreview](Source/Movement/MovementTrajectoryPreview.cs) | Five samples at 0.2-second intervals show where continued input or braking could take the character on flat ground. |
-| [RunTurnProbe](Source/Movement/RunTurnProbe.cs) | Compares camera-relative input with predicted motion, waits for a stable direction and records a turn request in 45° increments. It does not play a clip. |
-| [SeamSupport](Source/Movement/SeamSupport.cs) | Checks both sides of a narrow gap before accepting ground support. The fallback assumes nearly level surfaces and can still miss irregular edges. |
+| [MovementTrajectoryPreview](Source/Modules/TrajectoryPrediction/Runtime/MovementTrajectoryPreview.cs) | Five samples at 0.2-second intervals show where continued input or braking could take the character on flat ground. |
+| [RunTurnProbe](Source/Modules/TrajectoryPrediction/Runtime/RunTurnProbe.cs) | Compares camera-relative input with predicted motion, waits for a stable direction and records a turn request in 45° increments. It does not play a clip. |
+| [SeamSupport](Source/Modules/Movement_HFSM/Runtime/Characters/Player/StateMachines/Movement/States/SeamSupport.cs) | Checks both sides of a narrow gap before accepting ground support. The fallback assumes nearly level surfaces and can still miss irregular edges. |
 
 ## 02 · Foot contact on slopes
 
@@ -28,14 +38,16 @@ In an earlier prototype, I used ground raycasts to position IK targets and align
 
 ![Schematic side view of a foot above a slope and the corrected sole on the same slope](Figures/Foot-IK-White.png)
 
-[GroundedState](Source/FootIK/GroundedState.cs) uses separate thresholds for planting (0.65) and releasing (0.30). Between them, the previous contact state normally persists. Ground loss and step-up checks can override that decision. [FootIKContext](Source/FootIK/FootIKContext.cs) stores each locked target’s world position and rotation independently.
+[GroundedState](Source/2025/FootIKStateMachine/FootIK/GroundedState.cs) uses separate thresholds for planting (0.65) and releasing (0.30). Between them, the previous contact state normally persists. Ground loss and step-up checks can override that decision. [FootIKContext](Source/2025/FootIKStateMachine/FootIK/FootIKContext.cs) stores each locked target’s world position and rotation independently.
 
 This prototype is separate from the current movement experiment. Both figures are explanatory diagrams.
 
+The [environment interaction prototype](Source/2025/EnvironmentalInteractionStateMachine/EnvironmentInteractions/EnvironmentInteractionStateMachine.cs) is a separate earlier experiment with approach, touch and reset states. It shares the generic state framework with Foot IK.
+
 ## 03 · Diagnosing animation problems
 
-- [HumanoidRigProbe](Source/Editor/HumanoidRigProbe.cs) compares the same clip across two Humanoid avatars at 61 sample points with Foot IK disabled. Normalized hip travel helps distinguish differences in motion from differences in leg length.
-- [FootCurveMonitor](Source/Editor/FootCurveMonitor.cs) checks the left and right foot curves and Animator parameters. Its optional repair button adds missing float parameters to the shared base controller.
+- [HumanoidRigProbe](Source/Modules/Movement_HFSM/Editor/HumanoidRigProbe.cs) compares the same clip across two Humanoid avatars at 61 sample points with Foot IK disabled. Normalized hip travel helps distinguish differences in motion from differences in leg length.
+- [FootCurveMonitor](Source/Modules/Movement_HFSM/Editor/FootCurveMonitor.cs) checks the left and right foot curves and Animator parameters. Its optional repair button adds missing float parameters to the shared base controller.
 
 ## Next experiment
 
