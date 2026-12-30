@@ -2,7 +2,7 @@
 
 ## Implementation background
 
-- **IndieWafflus** — [Genshin Impact Movement in Unity](https://www.youtube.com/watch?v=kluTqsSUyN0). Starting point for the movement state hierarchy. Some scripts retain the original namespace. The tutorial package and full controller are omitted.
+- **IndieWafflus** — [Genshin Impact Movement in Unity](https://www.youtube.com/watch?v=kluTqsSUyN0). I wrote the initial controller while following the lessons, then revised and extended it through testing. The hierarchy, naming and portions of the implementation reflect the tutorial. I retained the original namespace. The separate tutorial asset pack is excluded.
 - **iHeartGameDev** — [Learn Procedural Animation in Unity](https://www.youtube.com/watch?v=cg_vXWPaG8A) and [Procedural Environment Interactions](https://www.youtube.com/watch?v=dlQqiJYdyYM). Background for the earlier state-based interaction work and the structure of the IK experiment.
 
 ## Reading and comparison projects
